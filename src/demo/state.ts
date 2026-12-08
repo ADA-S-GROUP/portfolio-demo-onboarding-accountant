@@ -1,3 +1,4 @@
+import { DEFAULT_CABINET_ID, getCabinet } from '../cabinets'
 import { addDays, toIsoDate } from './rules'
 import { LAST_STEP } from './steps'
 import type { Action, ClientValues, DemoState } from './types'
@@ -29,6 +30,7 @@ export function initialState(today: string = toIsoDate(new Date())): DemoState {
   return {
     step: 0,
     view: 'client',
+    cabinetId: DEFAULT_CABINET_ID,
     notesOpen: false,
     today,
     values: initialValues(today),
@@ -49,6 +51,9 @@ export function reducer(state: DemoState, action: Action): DemoState {
       return { ...state, step: clamp(state.step - 1) }
     case 'view':
       return { ...state, view: action.view }
+    case 'cabinet':
+      // Changer de cabinet change l'habillage et l'équipe, pas l'avancement : on reste à la même étape.
+      return { ...state, cabinetId: getCabinet(action.id).id }
     case 'toggleNotes':
       return { ...state, notesOpen: !state.notesOpen }
     case 'patch':
@@ -58,7 +63,7 @@ export function reducer(state: DemoState, action: Action): DemoState {
     case 'sign':
       return { ...state, signed: true }
     case 'reset':
-      // La vue et le panneau de notes restent : le présentateur recommence sans changer d'écran.
-      return { ...initialState(action.today), view: state.view, notesOpen: state.notesOpen }
+      // La vue, le cabinet et le panneau de notes restent : le présentateur recommence sans changer d'écran.
+      return { ...initialState(action.today), view: state.view, cabinetId: state.cabinetId, notesOpen: state.notesOpen }
   }
 }

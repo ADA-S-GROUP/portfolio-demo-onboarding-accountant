@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { CABINET } from '../data/seed'
+import { logoUrl } from '../cabinets'
 import { effective } from '../demo/derive'
-import { useDemo } from '../demo/context'
+import { useCabinet, useDemo } from '../demo/context'
 import {
   SECTEURS,
   daysUntil,
@@ -43,6 +43,8 @@ export function ClientView() {
   const { state, dispatch } = useDemo()
   const { step, values } = state
   const eff = effective(state)
+  const cab = useCabinet()
+  const logo = logoUrl(cab)
   const isLast = step === LAST_STEP
 
   const canContinue = step === 3 ? eff.signed : step === 4 ? Boolean(eff.creneau) : true
@@ -51,12 +53,16 @@ export function ClientView() {
   return (
     <div className="portal">
       <header className="portal-head">
-        <div className="portal-logo" aria-hidden="true">
-          M
-        </div>
+        {logo ? (
+          <img className="portal-logo-img" src={logo} alt={cab.nom} />
+        ) : (
+          <div className="portal-logo" aria-hidden="true">
+            {cab.initiale}
+          </div>
+        )}
         <div>
-          <p className="portal-name">{CABINET.nom}</p>
-          <p className="portal-sub">Espace client · Votre arrivée au cabinet</p>
+          <p className="portal-name">{logo ? 'Espace client' : cab.nom}</p>
+          <p className="portal-sub">{logo ? 'Votre arrivée au cabinet' : 'Espace client · Votre arrivée au cabinet'}</p>
         </div>
         <p className="portal-user">
           {values.prenom} {values.nom}
@@ -87,8 +93,8 @@ export function ClientView() {
           </ol>
           <div className="contact-card">
             <p className="contact-title">Votre interlocuteur</p>
-            <p className="contact-name">{CABINET.collaborateur.nom}</p>
-            <p className="contact-role">{CABINET.collaborateur.role} · {CABINET.nom}</p>
+            <p className="contact-name">{cab.collaborateur.nom}</p>
+            <p className="contact-role">{cab.collaborateur.role} · {cab.nom}</p>
           </div>
         </nav>
 
@@ -123,6 +129,7 @@ export function ClientView() {
 }
 
 function WelcomePage() {
+  const cab = useCabinet()
   return (
     <>
       <p className="lead">
@@ -143,7 +150,7 @@ function WelcomePage() {
         </li>
         <li>
           <strong>Un rendez-vous</strong>
-          <span>Avec {CABINET.collaborateur.nom} et {CABINET.expert.nom}</span>
+          <span>Avec {cab.collaborateur.nom} et {cab.expert.nom}</span>
         </li>
       </ol>
       <p className="callout">Gardez votre pièce d'identité et votre RIB à portée de main : nous en aurons besoin à l'étape 3.</p>
@@ -269,6 +276,7 @@ function DocumentsPage() {
 }
 
 function EngagementPage() {
+  const cab = useCabinet()
   const { state, dispatch } = useDemo()
   const { values, today } = state
   const eff = effective(state)
@@ -284,7 +292,7 @@ function EngagementPage() {
         <h2>Lettre de mission</h2>
         <p className="letter-sub">Mission de présentation des comptes annuels</p>
         <p>
-          Entre <mark>{CABINET.nom}</mark>, représenté par <mark>{CABINET.expert.nom}</mark>, expert-comptable, et <mark>{values.societe}</mark> ({values.formeJuridique}, SIREN <mark>{values.siren}</mark>), représentée
+          Entre <mark>{cab.nom}</mark>, représenté par <mark>{cab.expert.nom}</mark>, expert-comptable, et <mark>{values.societe}</mark> ({values.formeJuridique}, SIREN <mark>{values.siren}</mark>), représentée
           par <mark>{who}</mark>.
         </p>
         <p>
@@ -333,6 +341,7 @@ function EngagementPage() {
 }
 
 function AppointmentPage() {
+  const cab = useCabinet()
   const { state, dispatch } = useDemo()
   const slots = nextSlots(state.today)
   const chosen = state.values.creneau
@@ -340,7 +349,7 @@ function AppointmentPage() {
   return (
     <>
       <p className="lead">
-        Votre lettre est signée, merci ! Choisissez un créneau pour votre rendez-vous d'onboarding avec {CABINET.collaborateur.nom} et {CABINET.expert.nom}.
+        Votre lettre est signée, merci ! Choisissez un créneau pour votre rendez-vous d'onboarding avec {cab.collaborateur.nom} et {cab.expert.nom}.
       </p>
       <div className="slots" role="radiogroup" aria-label="Créneaux disponibles">
         {slots.map((s) => (
@@ -355,6 +364,7 @@ function AppointmentPage() {
 }
 
 function ToolsPage() {
+  const cab = useCabinet()
   const { state, dispatch } = useDemo()
   const { values } = state
 
@@ -367,7 +377,7 @@ function ToolsPage() {
             <button type="button" className="video-play" onClick={() => dispatch({ type: 'patch', patch: { videoVue: true } })}>
               {values.videoVue ? '✓ Vue' : '▶ Lire'}
             </button>
-            <span className="video-title">Bienvenue chez {CABINET.nom} · Pennylane en 4 minutes</span>
+            <span className="video-title">Bienvenue chez {cab.nom} · Pennylane en 4 minutes</span>
           </div>
         </li>
         <li className={values.banqueConnectee ? 'task is-done' : 'task'}>
@@ -386,6 +396,7 @@ function ToolsPage() {
 }
 
 function DonePage() {
+  const cab = useCabinet()
   const { state } = useDemo()
   const eff = effective(state)
   const { values } = state
@@ -401,10 +412,10 @@ function DonePage() {
       </ul>
       <h2 className="subhead">Ce qui se passe maintenant</h2>
       <ul className="next">
-        <li>{CABINET.collaborateur.nom} crée vos accès Pennylane : vous recevez une invitation par mail.</li>
+        <li>{cab.collaborateur.nom} crée vos accès Pennylane : vous recevez une invitation par mail.</li>
         <li>Nous ouvrons votre compte impots.gouv : un mail à valider sous 72 heures vous sera envoyé.</li>
         <li>
-          Votre contact : {CABINET.collaborateur.nom}, <a href={`mailto:${CABINET.collaborateur.email}`}>{CABINET.collaborateur.email}</a>
+          Votre contact : {cab.collaborateur.nom}, <a href={`mailto:${cab.collaborateur.email}`}>{cab.collaborateur.email}</a>
         </li>
       </ul>
     </>

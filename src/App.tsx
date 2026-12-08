@@ -1,6 +1,7 @@
 import { useEffect, useReducer } from 'react'
 import { NotesDrawer } from './components/NotesDrawer'
 import { PresenterBar } from './components/PresenterBar'
+import { getCabinet, themeStyle } from './cabinets'
 import { DemoContext } from './demo/context'
 import { initialState, reducer } from './demo/state'
 import type { ViewId } from './demo/types'
@@ -30,9 +31,14 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  const cabinet = getCabinet(state.cabinetId)
+  useEffect(() => {
+    document.title = `Démo — onboarding client · ${cabinet.nom}`
+  }, [cabinet.nom])
+
   return (
     <DemoContext.Provider value={{ state, dispatch }}>
-      <div className={`app view-${state.view}${state.notesOpen ? ' notes-open' : ''}`}>
+      <div className={`app view-${state.view}${state.notesOpen ? ' notes-open' : ''}`} style={themeStyle(cabinet)}>
         <PresenterBar />
         <main className="stage">
           {state.view === 'client' && <ClientView />}

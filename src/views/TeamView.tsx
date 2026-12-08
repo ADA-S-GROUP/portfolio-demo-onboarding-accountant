@@ -1,6 +1,5 @@
-import { useDemo } from '../demo/context'
+import { useCabinet, useDemo } from '../demo/context'
 import { deriveTeam, type ChartBar } from '../demo/derive'
-import { CABINET } from '../data/seed'
 import { formatDateFr } from '../demo/rules'
 
 function GrowthChart({ bars }: { bars: ChartBar[] }) {
@@ -37,6 +36,7 @@ function GrowthChart({ bars }: { bars: ChartBar[] }) {
 
 export function TeamView() {
   const { state } = useDemo()
+  const cab = useCabinet()
   const { kpis, chart, todos, dossiers } = deriveTeam(state)
 
   return (
@@ -44,9 +44,9 @@ export function TeamView() {
       <header className="team-head">
         <div>
           <h1>Tableau de bord</h1>
-          <p className="muted">{CABINET.nom} · {formatDateFr(state.today)}</p>
+          <p className="muted">{cab.nom} · {formatDateFr(state.today)}</p>
         </div>
-        <p className="team-user">{CABINET.expert.nom} · {CABINET.expert.role}</p>
+        <p className="team-user">{cab.expert.nom} · {cab.expert.role}</p>
       </header>
 
       <section aria-label="Indicateurs clés" className="kpis">

@@ -1,16 +1,12 @@
+import type { Cabinet } from '../cabinets/types'
+
 /** Données fictives de la démo : aucune ne correspond à une vraie personne ou société. */
 
-export const CABINET = {
-  nom: 'Cabinet Meridian',
-  expert: { nom: 'Inès Marchand', role: 'Expert-comptable', email: 'ines@meridian.example' },
-  collaborateur: { nom: 'Thomas Girard', role: 'Collaborateur', email: 'thomas@meridian.example' },
-  assistante: { nom: 'Léa Perrin', role: 'Assistante', email: 'lea@meridian.example' },
-}
-
-export const MEMBERS = [
-  { id: 'm1', ...CABINET.expert, key: 'expert_comptable' },
-  { id: 'm2', ...CABINET.collaborateur, key: 'collaborateur' },
-  { id: 'm3', ...CABINET.assistante, key: 'assistante' },
+/** Les trois membres du cabinet, avec des identifiants stables d'un cabinet à l'autre. */
+export const membersOf = (c: Cabinet) => [
+  { id: 'm1', ...c.expert, key: 'expert_comptable' },
+  { id: 'm2', ...c.collaborateur, key: 'collaborateur' },
+  { id: 'm3', ...c.assistante, key: 'assistante' },
 ]
 
 export interface OtherClient {

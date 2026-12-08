@@ -1,4 +1,6 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { CABINETS, getCabinet, themeStyle } from '../cabinets'
 import { TABLES, toSql, visibleColumns, visibleTables } from '../data/schema'
 import { deriveRows, deriveTeam, effective } from './derive'
 import { addDays, daysUntil, expiresSoon, monthlyFee, nextSlots, riskLevel } from './rules'
@@ -140,5 +142,45 @@ describe('tableau de bord équipe', () => {
       if (step >= 1 && step <= 5) expect(live).toHaveLength(1)
     }
     expect(deriveTeam(at(LAST_STEP)).todos.some((t) => t.live)).toBe(false)
+  })
+})
+
+describe('cabinets (branding modulaire)', () => {
+  it('chaque cabinet a un id unique, une couleur de marque valide et des membres complets', () => {
+    expect(new Set(CABINETS.map((c) => c.id)).size).toBe(CABINETS.length)
+    for (const c of CABINETS) {
+      expect(c.theme.brand).toMatch(/^#[0-9a-f]{6}$/i)
+      for (const m of [c.expert, c.collaborateur, c.assistante]) expect(m.nom && m.role && m.email).toBeTruthy()
+    }
+  })
+
+  it('les logos déclarés existent dans public/', () => {
+    for (const c of CABINETS.filter((c) => c.logo)) expect(existsSync(`public/${c.logo}`)).toBe(true)
+  })
+
+  it('un id inconnu retombe sur le premier cabinet ; le thème ne produit que des variables définies', () => {
+    expect(getCabinet('nimporte-quoi').id).toBe(CABINETS[0].id)
+    const vars = themeStyle(CABINETS[0]) as Record<string, string>
+    expect(vars['--brand']).toBe(CABINETS[0].theme.brand)
+    expect(Object.values(vars).every((v) => typeof v === 'string' && v.length > 0)).toBe(true)
+  })
+
+  it('changer de cabinet garde l’étape et les valeurs ; recommencer garde le cabinet', () => {
+    const other = CABINETS[CABINETS.length - 1].id
+    let s = reducer({ ...at(3), signed: true }, { type: 'cabinet', id: other })
+    expect(s.cabinetId).toBe(other)
+    expect(s.step).toBe(3)
+    expect(s.signed).toBe(true)
+    s = reducer(s, { type: 'reset', today: TODAY })
+    expect(s.cabinetId).toBe(other)
+    expect(s.step).toBe(0)
+  })
+
+  it('les noms de l’équipe suivent le cabinet dans les tableaux et les tâches', () => {
+    const c = CABINETS[CABINETS.length - 1]
+    const s = { ...at(5), cabinetId: c.id }
+    const members = deriveRows(s).cabinet_members.map((r) => r.cells.email)
+    expect(members).toContain(c.expert.email)
+    expect(deriveTeam(s).todos.some((t) => t.assigne === c.collaborateur.nom)).toBe(true)
   })
 })

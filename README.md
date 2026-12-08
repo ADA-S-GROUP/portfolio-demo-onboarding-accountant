@@ -27,11 +27,24 @@ Navigation : `←` `→` pour changer d'étape (on peut revenir en arrière, tou
 
 **Rien n'est persisté** : un rechargement remet la démo à zéro. Tout (lignes de base, KPIs, tâches, événements) est *calculé* à partir de l'étape courante et des valeurs saisies (`src/demo/derive.ts`), ce qui garantit que revenir en arrière est cohérent.
 
+## Changer de cabinet (branding modulaire)
+
+Le bouton en haut à gauche de la barre du présentateur ouvre la liste des cabinets, comme un changement de workspace. Changer de cabinet garde l'étape en cours et change le nom, le logo, les couleurs, la police et l'équipe.
+
+Pour ajouter un cabinet :
+
+1. Créer `src/cabinets/<nom>.ts` en copiant `meridian.ts` (identité, équipe, thème : seule la couleur `brand` est obligatoire, le reste a une valeur par défaut).
+2. Déposer son logo (PNG ou SVG) dans `public/logos/` et le référencer dans `logo`.
+3. Ajouter le cabinet à la liste `CABINETS` de `src/cabinets/index.ts`.
+
+Les teintes douces (fonds, bordures, surbrillances) sont calculées à partir de `brand`. Le cabinet `sysco` reprend la charte lue sur le site syscoconsulting.fr ; son équipe est fictive, à remplacer avant une démo devant le cabinet. La police Inter est servie par l'application elle-même (aucun appel à Google Fonts).
+
 ## Structure
 
 - `src/demo/` — règles métier (`rules.ts` : honoraires, niveau de risque, créneaux), étapes et notes (`steps.ts`), état (`state.ts`), dérivation (`derive.ts`), tests.
 - `src/data/schema.ts` — le schéma de base, **source unique** : il alimente la vue Coulisses (SQL généré) et pourra servir de base aux vraies migrations.
-- `src/data/seed.ts` — cabinet et clients fictifs.
+- `src/cabinets/` — un fichier par cabinet (identité, logo, thème, équipe) et le registre.
+- `src/data/seed.ts` — clients fictifs.
 - `src/views/` — `ClientView`, `TeamView`, `BackstageView`.
 
 ## Si le projet devient réel

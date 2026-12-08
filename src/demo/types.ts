@@ -29,6 +29,8 @@ export interface DemoState {
   /** Page du parcours client en cours (0 = bienvenue … dernière = terminé). */
   step: number
   view: ViewId
+  /** Cabinet affiché (identité, charte, équipe) : voir src/cabinets. */
+  cabinetId: string
   notesOpen: boolean
   today: string // yyyy-mm-dd, fixé au démarrage de la démo
   values: ClientValues
@@ -41,6 +43,7 @@ export type Action =
   | { type: 'next' }
   | { type: 'prev' }
   | { type: 'view'; view: ViewId }
+  | { type: 'cabinet'; id: string }
   | { type: 'toggleNotes' }
   | { type: 'patch'; patch: Partial<ClientValues> }
   | { type: 'upload'; doc: DocKey }

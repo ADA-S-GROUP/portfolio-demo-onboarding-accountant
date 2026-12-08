@@ -1,4 +1,5 @@
 import { createContext, useContext, type Dispatch } from 'react'
+import { getCabinet, type Cabinet } from '../cabinets'
 import type { Action, DemoState } from './types'
 
 interface DemoContextValue {
@@ -12,4 +13,8 @@ export function useDemo(): DemoContextValue {
   const ctx = useContext(DemoContext)
   if (!ctx) throw new Error('useDemo doit être utilisé sous <DemoContext.Provider>')
   return ctx
+}
+
+export function useCabinet(): Cabinet {
+  return getCabinet(useDemo().state.cabinetId)
 }

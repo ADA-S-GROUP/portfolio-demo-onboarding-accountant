@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CabinetSwitcher } from './CabinetSwitcher'
 import { useDemo } from '../demo/context'
 import { toIsoDate } from '../demo/rules'
 import { LAST_STEP, STEPS } from '../demo/steps'
@@ -32,6 +33,8 @@ export function PresenterBar() {
         <span className="presenter-dot" aria-hidden="true" />
         <span>Démo · onboarding client</span>
       </div>
+
+      <CabinetSwitcher />
 
       <div className="seg" role="radiogroup" aria-label="Vue affichée">
         {VIEWS.map((v) => (

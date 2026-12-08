@@ -1,4 +1,5 @@
-import { BASE_KPIS, CABINET, MEMBERS, MONTHLY_NEW_CLIENTS, OTHER_CLIENTS } from '../data/seed'
+import { getCabinet } from '../cabinets'
+import { BASE_KPIS, MONTHLY_NEW_CLIENTS, OTHER_CLIENTS, membersOf } from '../data/seed'
 import {
   daysUntil,
   expiresSoon,
@@ -79,6 +80,8 @@ function clock(today: string, at: number, i: number): string {
 }
 
 export function deriveRows(state: DemoState): Record<string, Row[]> {
+  const cab = getCabinet(state.cabinetId)
+  const members = membersOf(cab)
   const { step, today, values } = state
   const eff = effective(state)
   const fee = monthlyFee(values)
@@ -86,7 +89,7 @@ export function deriveRows(state: DemoState): Record<string, Row[]> {
   const demoStatut = step >= 6 ? 'actif' : step >= 4 ? 'onboarding' : 'contrat_a_signer'
   const rows: Record<string, Row[]> = {}
 
-  rows.cabinet_members = MEMBERS.map((m) => ({
+  rows.cabinet_members = members.map((m) => ({
     demo: false,
     touched: 0,
     cells: { id: MEMBER_ID[m.id], nom: m.nom, role: m.key, email: m.email },
@@ -220,7 +223,7 @@ export function deriveRows(state: DemoState): Record<string, Row[]> {
         client_id: DEMO_CLIENT_ID,
         type: 'onboarding',
         debut: eff.creneau.replace('T', ' '),
-        participants: `${CABINET.expert.nom}, ${CABINET.collaborateur.nom}`,
+        participants: `${cab.expert.nom}, ${cab.collaborateur.nom}`,
       },
     },
   ]
@@ -273,6 +276,8 @@ export interface TeamData {
 }
 
 export function deriveTeam(state: DemoState): TeamData {
+  const cab = getCabinet(state.cabinetId)
+  const members = membersOf(cab)
   const { step, today, values } = state
   const eff = effective(state)
   const fee = monthlyFee(values)
@@ -305,32 +310,32 @@ export function deriveTeam(state: DemoState): TeamData {
   })
 
   const staticTodos: Todo[] = [
-    { id: 's1', titre: 'Relancer Lopez Rénovation', detail: 'Lettre de mission non signée depuis 6 jours', priorite: 'haute', echeance: "Aujourd'hui", assigne: CABINET.collaborateur.nom, live: false, fresh: false },
-    { id: 's2', titre: 'TVA à déposer', detail: '5 déclarations à envoyer avant le 21', priorite: 'haute', echeance: 'Avant le 21', assigne: CABINET.collaborateur.nom, live: false, fresh: false },
-    { id: 's3', titre: "Pièces d'identité à renouveler", detail: '2 pièces expirent sous 60 jours', priorite: 'normale', echeance: 'Cette semaine', assigne: CABINET.assistante.nom, live: false, fresh: false },
-    { id: 's4', titre: 'Banques non connectées', detail: "4 clients n'ont pas encore connecté leur banque à Pennylane", priorite: 'normale', echeance: 'Cette semaine', assigne: CABINET.collaborateur.nom, live: false, fresh: false },
+    { id: 's1', titre: 'Relancer Lopez Rénovation', detail: 'Lettre de mission non signée depuis 6 jours', priorite: 'haute', echeance: "Aujourd'hui", assigne: cab.collaborateur.nom, live: false, fresh: false },
+    { id: 's2', titre: 'TVA à déposer', detail: '5 déclarations à envoyer avant le 21', priorite: 'haute', echeance: 'Avant le 21', assigne: cab.collaborateur.nom, live: false, fresh: false },
+    { id: 's3', titre: "Pièces d'identité à renouveler", detail: '2 pièces expirent sous 60 jours', priorite: 'normale', echeance: 'Cette semaine', assigne: cab.assistante.nom, live: false, fresh: false },
+    { id: 's4', titre: 'Banques non connectées', detail: "4 clients n'ont pas encore connecté leur banque à Pennylane", priorite: 'normale', echeance: 'Cette semaine', assigne: cab.collaborateur.nom, live: false, fresh: false },
   ]
 
   const who = `${values.prenom} ${values.nom}`
   const days = daysUntil(values.identiteExpireLe, today)
   const liveDefs: { open: number; close: number; todo: Omit<Todo, 'live' | 'fresh'> }[] = [
-    { open: 0, close: 2, todo: { id: 'l0', titre: `Suivre le parcours de ${who}`, detail: 'Lien envoyé, en attente de saisie', priorite: 'normale', echeance: '—', assigne: CABINET.collaborateur.nom } },
-    { open: 2, close: 3, todo: { id: 'l2', titre: `Valider les questionnaires — ${values.societe}`, detail: `Acceptation et LAB préremplis · risque ${risk}`, priorite: risk === 'faible' ? 'normale' : 'haute', echeance: "Aujourd'hui", assigne: CABINET.expert.nom } },
-    { open: 3, close: 4, todo: { id: 'l3', titre: `Contrôler les pièces et la lettre — ${values.societe}`, detail: `Pièce d'identité valable ${days} j${expiresSoon(values.identiteExpireLe, today) ? ' (alerte programmée)' : ''} · ${formatEuro(fee)} / mois`, priorite: 'haute', echeance: "Aujourd'hui", assigne: CABINET.collaborateur.nom } },
-    { open: 4, close: 5, todo: { id: 'l4', titre: `Créer les accès Pennylane et impots.gouv — ${values.societe}`, detail: 'Lettre signée · à faire sous 3 jours', priorite: 'haute', echeance: 'Sous 3 jours', assigne: CABINET.collaborateur.nom } },
-    { open: 5, close: 6, todo: { id: 'l5', titre: `Préparer le rendez-vous — ${values.societe}`, detail: eff.creneau ? `${formatSlotFr(eff.creneau)} avec ${CABINET.expert.nom} et ${CABINET.collaborateur.nom}` : 'Créneau à confirmer', priorite: 'normale', echeance: 'Avant le rendez-vous', assigne: CABINET.collaborateur.nom } },
+    { open: 0, close: 2, todo: { id: 'l0', titre: `Suivre le parcours de ${who}`, detail: 'Lien envoyé, en attente de saisie', priorite: 'normale', echeance: '—', assigne: cab.collaborateur.nom } },
+    { open: 2, close: 3, todo: { id: 'l2', titre: `Valider les questionnaires — ${values.societe}`, detail: `Acceptation et LAB préremplis · risque ${risk}`, priorite: risk === 'faible' ? 'normale' : 'haute', echeance: "Aujourd'hui", assigne: cab.expert.nom } },
+    { open: 3, close: 4, todo: { id: 'l3', titre: `Contrôler les pièces et la lettre — ${values.societe}`, detail: `Pièce d'identité valable ${days} j${expiresSoon(values.identiteExpireLe, today) ? ' (alerte programmée)' : ''} · ${formatEuro(fee)} / mois`, priorite: 'haute', echeance: "Aujourd'hui", assigne: cab.collaborateur.nom } },
+    { open: 4, close: 5, todo: { id: 'l4', titre: `Créer les accès Pennylane et impots.gouv — ${values.societe}`, detail: 'Lettre signée · à faire sous 3 jours', priorite: 'haute', echeance: 'Sous 3 jours', assigne: cab.collaborateur.nom } },
+    { open: 5, close: 6, todo: { id: 'l5', titre: `Préparer le rendez-vous — ${values.societe}`, detail: eff.creneau ? `${formatSlotFr(eff.creneau)} avec ${cab.expert.nom} et ${cab.collaborateur.nom}` : 'Créneau à confirmer', priorite: 'normale', echeance: 'Avant le rendez-vous', assigne: cab.collaborateur.nom } },
   ]
   const liveTodos: Todo[] = liveDefs
     .filter((d) => d.open <= step && step < d.close)
     .map((d) => ({ ...d.todo, live: true, fresh: d.open === step }))
 
-  const memberName = (id: string) => MEMBERS.find((m) => m.id === id)?.nom ?? ''
+  const memberName = (id: string) => members.find((m) => m.id === id)?.nom ?? ''
   const dossiers: Dossier[] = [
     {
       id: 'demo',
       client: values.societe,
       etape: done ? 'Terminé' : STEPS[step].title,
-      responsable: CABINET.collaborateur.nom,
+      responsable: cab.collaborateur.nom,
       jours: step,
       avancement: Math.round((step / LAST_STEP) * 100),
       live: true,
